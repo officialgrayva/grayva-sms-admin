@@ -71,13 +71,7 @@ export default function SchoolProfile({ baseUrl, token, subdomain, schoolId, ava
   }
 
   if (loading) return <Spinner label="Loading school profile…" />
-  if (!schoolId) {
-  return (
-    <div className="text-sm" style={{ color: COLORS.textSecondary }}>
-      Loading your school information…
-    </div>
-  )
-}
+  if (!schoolId) return <Spinner label="Loading your school information…" />
 
   return (
     <div className="max-w-xl">

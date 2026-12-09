@@ -22,6 +22,7 @@ export default function BillingHome({ baseUrl, token, subdomain }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [confirmCycle, setConfirmCycle] = useState(null)
+  const [changingCycle, setChangingCycle] = useState(false)
   const [payingId, setPayingId] = useState(null)
 
   async function load() {
@@ -38,9 +39,19 @@ export default function BillingHome({ baseUrl, token, subdomain }) {
 
   async function confirmCycleNow() {
     const cycle = confirmCycle
-    setConfirmCycle(null)
-    try { await apiFetch(baseUrl, '/billing/subscription/cycle', { ...opts, method: 'PATCH', body: { billingCycle: cycle } }); await load() }
-    catch (err) { setError(err.message) }
+    if (!cycle) return
+
+    setChangingCycle(true); setError('')
+    try {
+      await apiFetch(baseUrl, '/billing/subscription/cycle', { ...opts, method: 'PATCH', body: { billingCycle: cycle } })
+      setConfirmCycle(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmCycle(null)
+    } finally {
+      setChangingCycle(false)
+    }
   }
 
   async function payInvoice(invoiceId) {
@@ -75,7 +86,7 @@ export default function BillingHome({ baseUrl, token, subdomain }) {
           Next invoice: {formatDate(subscription.nextBillingDate)}. Flat ₦500 per active student, whichever cycle you choose.
         </p>
         <div className="flex items-center gap-3">
-          <Select value={subscription.billingCycle} onChange={(e) => setConfirmCycle(e.target.value)} style={{ maxWidth: 180 }}>
+          <Select value={subscription.billingCycle} onChange={(e) => setConfirmCycle(e.target.value)} disabled={changingCycle} style={{ maxWidth: 180 }}>
             <option value="monthly">Monthly</option>
             <option value="termly">Termly</option>
             <option value="yearly">Yearly</option>
@@ -123,7 +134,8 @@ export default function BillingHome({ baseUrl, token, subdomain }) {
 
       {confirmCycle && (
         <ConfirmModal title="Change billing cycle" message={`Switch to ${confirmCycle} billing? This takes effect from your next invoice.`}
-          confirmLabel="Confirm" tone="navy" onCancel={() => setConfirmCycle(null)} onConfirm={confirmCycleNow} />
+          confirmLabel="Confirm" tone="navy" loading={changingCycle}
+          onCancel={() => setConfirmCycle(null)} onConfirm={confirmCycleNow} />
       )}
     </div>
   )

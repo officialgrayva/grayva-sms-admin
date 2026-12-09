@@ -47,6 +47,20 @@ export default function ForgotPasswordFlow({ baseUrl, onBack, initialSubdomain }
           <ArrowLeft size={15} /> Back to sign in
         </button>
 
+        <div className="flex items-center gap-2.5 justify-center mb-6">
+          <div
+            className="w-9 h-9 rounded flex items-center justify-center font-semibold"
+            style={{
+              backgroundColor: COLORS.navyAccent,
+              color: '#fff',
+              fontFamily: "'IBM Plex Mono', monospace",
+            }}
+          >
+            GY
+          </div>
+          <span className="text-white font-semibold text-lg">GRAYVA</span>
+        </div>
+
         <div className="bg-white rounded-lg p-7">
           {step === 'request' && (
             <>

@@ -1,0 +1,77 @@
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #f5f6f8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@keyframes grayvaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes grayvaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.grayva-fade-up {
+  animation: grayvaFadeUp 0.65s ease both;
+}
+
+.grayva-fade-in {
+  animation: grayvaFadeIn 0.8s ease both;
+}
+
+.grayva-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.grayva-delay-2 {
+  animation-delay: 0.16s;
+}
+
+.grayva-delay-3 {
+  animation-delay: 0.24s;
+}
+
+.grayva-delay-4 {
+  animation-delay: 0.32s;
+}
+
+.grayva-grid-bg {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.09) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+.grayva-navy-glow {
+  background:
+    radial-gradient(ellipse 60% 60% at 15% 10%, rgba(27, 58, 107, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 90% 0%, rgba(27, 122, 79, 0.18) 0%, transparent 55%),
+    #0b1526;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .grayva-fade-up,
+  .grayva-fade-in {
+    animation: none;
+  }
+}

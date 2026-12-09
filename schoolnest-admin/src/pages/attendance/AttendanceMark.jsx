@@ -35,16 +35,30 @@ function DailyRecords({ baseUrl, token, subdomain }) {
   const opts = { token, subdomain }
   const [classes, setClasses] = useState([])
   const [classId, setClassId] = useState('')
+  const [armId, setArmId] = useState('')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
+  const [recordsLoading, setRecordsLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const selectedClass = classes.find((c) => c.id === classId)
+  const arms = selectedClass?.arms || []
 
   useEffect(() => { apiFetch(baseUrl, '/classes', opts).then((d) => { setClasses(d); setLoading(false) }).catch((e) => { setError(e.message); setLoading(false) }) }, [])
   useEffect(() => {
     if (!classId) { setRecords([]); return }
-    apiFetch(baseUrl, `/attendance?classId=${classId}&date=${date}`, opts).then(setRecords).catch((e) => setError(e.message))
-  }, [classId, date])
+    if (arms.length > 0 && !armId) { setRecords([]); return }
+
+    setError(''); setRecordsLoading(true)
+    const params = new URLSearchParams({ classId, date })
+    if (armId) params.set('armId', armId)
+
+    apiFetch(baseUrl, `/attendance?${params.toString()}`, opts)
+      .then(setRecords)
+      .catch((e) => setError(e.message))
+      .finally(() => setRecordsLoading(false))
+  }, [classId, armId, date, arms.length])
 
   const { visibleItems: visibleRecords, hasMore, sentinelRef } = useInfiniteScroll(records, 20)
   if (loading) return <Spinner label="Loading…" />
@@ -56,19 +70,30 @@ function DailyRecords({ baseUrl, token, subdomain }) {
       <div className="flex gap-3 mb-5 flex-wrap items-end">
         <div style={{ minWidth: 180 }}>
           <div className="text-xs font-medium mb-1.5" style={{ color: COLORS.textSecondary }}>Class</div>
-          <Select value={classId} onChange={(e) => setClassId(e.target.value)}>
+          <Select value={classId} onChange={(e) => { setClassId(e.target.value); setArmId('') }}>
             <option value="">Select class…</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
         </div>
+        {arms.length > 0 && (
+          <div style={{ minWidth: 160 }}>
+            <div className="text-xs font-medium mb-1.5" style={{ color: COLORS.textSecondary }}>Arm</div>
+            <Select value={armId} onChange={(e) => setArmId(e.target.value)}>
+              <option value="">Select arm…</option>
+              {arms.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </Select>
+          </div>
+        )}
         <div>
           <div className="text-xs font-medium mb-1.5" style={{ color: COLORS.textSecondary }}>Date</div>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="px-3 py-2.5 rounded text-sm" style={{ border: `1px solid ${COLORS.border}` }} />
         </div>
       </div>
-      {!classId && <EmptyState icon={Eye} title="Select a class to view attendance" />}
-      {classId && records.length === 0 && <EmptyState icon={CalendarCheck} title="No attendance marked for this date" />}
-      {records.length > 0 && (
+      {recordsLoading && <Spinner label="Loading attendance…" />}
+      {!recordsLoading && !classId && <EmptyState icon={Eye} title="Select a class to view attendance" />}
+      {!recordsLoading && classId && arms.length > 0 && !armId && <EmptyState icon={Eye} title="Select an arm to view attendance" />}
+      {!recordsLoading && classId && (arms.length === 0 || armId) && records.length === 0 && <EmptyState icon={CalendarCheck} title="No attendance marked for this date" />}
+      {!recordsLoading && records.length > 0 && (
         <>
           <div className="bg-white rounded overflow-hidden" style={{ border: `1px solid ${COLORS.border}` }}>
             {visibleRecords.map((r, i) => (

@@ -34,9 +34,19 @@ export default function ClassesArms({ baseUrl, token, subdomain }) {
 
   async function confirmArchiveNow() {
     const id = confirmArchive
-    setConfirmArchive(null); setBusyId(id)
-    try { await apiFetch(baseUrl, `/classes/${id}/archive`, { ...opts, method: 'PATCH' }); await load() }
-    catch (err) { setError(err.message) } finally { setBusyId(null) }
+    if (!id) return
+
+    setBusyId(id); setError('')
+    try {
+      await apiFetch(baseUrl, `/classes/${id}/archive`, { ...opts, method: 'PATCH' })
+      setConfirmArchive(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmArchive(null)
+    } finally {
+      setBusyId(null)
+    }
   }
 
   if (loading) return <Spinner label="Loading classes…" />
@@ -59,9 +69,9 @@ export default function ClassesArms({ baseUrl, token, subdomain }) {
             headerRight={
               <div className="flex items-center gap-1.5">
                 <Button size="sm" variant="ghost" onClick={() => setShowArmModal(c.id)}><Plus size={13} /> Arm</Button>
-                <button onClick={() => setConfirmArchive(c.id)} disabled={busyId === c.id} className="p-1.5 rounded hover:bg-gray-100">
-                  <Archive size={14} style={{ color: COLORS.textSecondary }} />
-                </button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirmArchive(c.id)} disabled={busyId === c.id} loading={busyId === c.id} aria-label={`Archive ${c.name}`}>
+                  {busyId !== c.id && <Archive size={14} style={{ color: COLORS.textSecondary }} />}
+                </Button>
               </div>
             }
           >
@@ -84,6 +94,7 @@ export default function ClassesArms({ baseUrl, token, subdomain }) {
       {showArmModal && <ArmModal baseUrl={baseUrl} opts={opts} classId={showArmModal} onClose={() => setShowArmModal(null)} onSaved={load} />}
       {confirmArchive && (
         <ConfirmModal title="Archive class" message="This class will be hidden from active views." confirmLabel="Archive" tone="red"
+          loading={busyId === confirmArchive}
           onCancel={() => setConfirmArchive(null)} onConfirm={confirmArchiveNow} />
       )}
     </div>

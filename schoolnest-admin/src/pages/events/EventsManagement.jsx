@@ -20,6 +20,7 @@ export default function EventsManagement({ baseUrl, token, subdomain }) {
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   async function load() {
     setLoading(true); setError('')
@@ -37,9 +38,19 @@ export default function EventsManagement({ baseUrl, token, subdomain }) {
 
   async function confirmDeleteNow() {
     const id = confirmDelete
-    setConfirmDelete(null)
-    try { await apiFetch(baseUrl, `/events/${id}`, { ...opts, method: 'DELETE' }); await load() }
-    catch (err) { setError(err.message) }
+    if (!id) return
+
+    setDeleting(true); setError('')
+    try {
+      await apiFetch(baseUrl, `/events/${id}`, { ...opts, method: 'DELETE' })
+      setConfirmDelete(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmDelete(null)
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const now = new Date()
@@ -85,6 +96,7 @@ export default function EventsManagement({ baseUrl, token, subdomain }) {
       )}
       {confirmDelete && (
         <ConfirmModal title="Delete event" message="This event will be removed from the school calendar." confirmLabel="Delete" tone="red"
+          loading={deleting}
           onCancel={() => setConfirmDelete(null)} onConfirm={confirmDeleteNow} />
       )}
     </div>

@@ -15,6 +15,7 @@ export default function NotificationsPage({ baseUrl, token, subdomain, onUnreadC
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [markingAll, setMarkingAll] = useState(false)
   const { visibleItems, hasMore, sentinelRef } = useInfiniteScroll(notifications, 20)
 
   async function load() {
@@ -28,10 +29,11 @@ export default function NotificationsPage({ baseUrl, token, subdomain, onUnreadC
   useEffect(() => { load() }, [baseUrl, token, subdomain])
 
   async function markAllRead() {
+    setMarkingAll(true)
     try {
       await apiFetch(baseUrl, '/notifications/read-all', { ...opts, method: 'PATCH' })
       await load()
-    } catch (err) { setError(err.message) }
+    } catch (err) { setError(err.message) } finally { setMarkingAll(false) }
   }
 
   if (loading) return <Spinner label="Loading notifications…" />
@@ -40,7 +42,7 @@ export default function NotificationsPage({ baseUrl, token, subdomain, onUnreadC
     <div>
       <ErrorBanner message={error} />
       <div className="flex justify-end mb-4">
-        <Button size="sm" variant="ghost" onClick={markAllRead}><CheckCheck size={14} /> Mark all read</Button>
+        <Button size="sm" variant="ghost" onClick={markAllRead} loading={markingAll}><CheckCheck size={14} /> Mark all read</Button>
       </div>
 
       {notifications.length === 0 && <EmptyState icon={Bell} title="No notifications yet" />}

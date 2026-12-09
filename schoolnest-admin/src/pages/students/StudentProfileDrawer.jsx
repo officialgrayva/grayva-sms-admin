@@ -3,7 +3,7 @@
 // Adds "Unlink" next to each linked parent, with confirmation.
 // ============================================================
 import React, { useState, useEffect } from 'react'
-import { X, ArrowRightLeft, Award, Link2, Unlink } from 'lucide-react'
+import { X, ArrowRightLeft, Award, Link2, Unlink, Loader2 } from 'lucide-react'
 import { COLORS, formatDate } from '../../theme'
 import { apiFetch } from '../../api'
 import { Button, Badge, Spinner, ErrorBanner, Field, Select, Input } from '../../components/ui'
@@ -28,18 +28,30 @@ export default function StudentProfileDrawer({ baseUrl, opts, studentId, classes
   useEffect(() => { load() }, [studentId])
 
   async function confirmGraduateNow() {
-    setConfirmGraduate(false); setBusy(true)
-    try { await apiFetch(baseUrl, `/students/${studentId}/graduate`, { ...opts, method: 'PATCH' }); onChanged(); onClose() }
-    catch (err) { setError(err.message) } finally { setBusy(false) }
+    setBusy(true); setError('')
+    try {
+      await apiFetch(baseUrl, `/students/${studentId}/graduate`, { ...opts, method: 'PATCH' })
+      setConfirmGraduate(false)
+      onChanged(); onClose()
+    } catch (err) {
+      setError(err.message)
+      setConfirmGraduate(false)
+    } finally { setBusy(false) }
   }
 
   async function confirmUnlinkNow() {
     const parentId = confirmUnlink
-    setConfirmUnlink(null); setBusy(true)
+    if (!parentId) return
+
+    setBusy(true); setError('')
     try {
       await apiFetch(baseUrl, `/students/${studentId}/parent-links/${parentId}`, { ...opts, method: 'DELETE' })
+      setConfirmUnlink(null)
       await load()
-    } catch (err) { setError(err.message) } finally { setBusy(false) }
+    } catch (err) {
+      setError(err.message)
+      setConfirmUnlink(null)
+    } finally { setBusy(false) }
   }
 
   return (
@@ -81,8 +93,12 @@ export default function StudentProfileDrawer({ baseUrl, opts, studentId, classes
                     </div>
                     <div className="flex items-center gap-2">
                       {link.isLinked ? <Badge tone="green">Linked</Badge> : <Badge tone="amber">Pending</Badge>}
-                      <button onClick={() => setConfirmUnlink(link.parent.id)} disabled={busy} className="p-1.5 rounded hover:bg-gray-100" title="Unlink">
-                        <Unlink size={14} style={{ color: COLORS.red }} />
+                      <button onClick={() => setConfirmUnlink(link.parent.id)} disabled={busy} className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed" title="Unlink" aria-label={`Unlink ${link.parent.fullName}`}>
+                        {busy ? (
+                          <Loader2 size={14} className="animate-spin" style={{ color: COLORS.textSecondary }} />
+                        ) : (
+                          <Unlink size={14} style={{ color: COLORS.red }} />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -114,11 +130,13 @@ export default function StudentProfileDrawer({ baseUrl, opts, studentId, classes
 
       {confirmGraduate && (
         <ConfirmModal title="Mark as graduated" message={`${student?.fullName} will be archived as graduated. All records are preserved.`}
-          confirmLabel="Graduate" tone="navy" onCancel={() => setConfirmGraduate(false)} onConfirm={confirmGraduateNow} />
+          confirmLabel="Graduate" tone="navy" loading={busy}
+          onCancel={() => setConfirmGraduate(false)} onConfirm={confirmGraduateNow} />
       )}
       {confirmUnlink && (
         <ConfirmModal title="Unlink parent" message="This parent will no longer see this student's results, attendance, or fees in their app."
-          confirmLabel="Unlink" tone="red" onCancel={() => setConfirmUnlink(null)} onConfirm={confirmUnlinkNow} />
+          confirmLabel="Unlink" tone="red" loading={busy}
+          onCancel={() => setConfirmUnlink(null)} onConfirm={confirmUnlinkNow} />
       )}
     </div>
   )

@@ -9,11 +9,14 @@ import { ArrowLeft, AlertTriangle, Clock } from 'lucide-react'
 import { COLORS } from '../../theme'
 import { apiFetch } from '../../api'
 import { Button, Badge, Spinner, ErrorBanner, EmptyState } from '../../components/ui'
+import ConfirmModal from '../../components/ConfirmModal'
 
 export default function MonitoringPanel({ baseUrl, opts, assessment, onBack }) {
   const [attempts, setAttempts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [confirmEnd, setConfirmEnd] = useState(null)
+  const [ending, setEnding] = useState(false)
 
   async function load() {
     try {
@@ -29,12 +32,19 @@ export default function MonitoringPanel({ baseUrl, opts, assessment, onBack }) {
     return () => clearInterval(interval)
   }, [])
 
-  async function terminate(attemptId) {
-    if (!window.confirm('End this attempt now?')) return
+  async function confirmEndNow() {
+    const attemptId = confirmEnd
+    if (!attemptId) return
+
+    setEnding(true); setError('')
     try {
       await apiFetch(baseUrl, `/attempts/${attemptId}/terminate-by-teacher`, { ...opts, method: 'POST' })
+      setConfirmEnd(null)
       await load()
-    } catch (err) { setError(err.message) }
+    } catch (err) {
+      setError(err.message)
+      setConfirmEnd(null)
+    } finally { setEnding(false) }
   }
 
   function formatTime(seconds) {
@@ -74,10 +84,22 @@ export default function MonitoringPanel({ baseUrl, opts, assessment, onBack }) {
                 )}
               </div>
             </div>
-            <Button size="sm" variant="red" onClick={() => terminate(a.attemptId)}>End attempt</Button>
+            <Button size="sm" variant="red" onClick={() => setConfirmEnd(a.attemptId)}>End attempt</Button>
           </div>
         ))}
       </div>
+
+      {confirmEnd && (
+        <ConfirmModal
+          title="End this attempt"
+          message="The attempt will be scored on what's answered so far and closed immediately."
+          confirmLabel="End attempt"
+          tone="red"
+          loading={ending}
+          onCancel={() => setConfirmEnd(null)}
+          onConfirm={confirmEndNow}
+        />
+      )}
     </div>
   )
 }

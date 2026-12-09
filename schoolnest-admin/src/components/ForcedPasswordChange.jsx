@@ -31,6 +31,15 @@ export default function ForcedPasswordChange({ baseUrl, token, subdomain, onDone
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: COLORS.navyDeep }}>
       <div className="w-full max-w-sm bg-white rounded-lg p-7">
+        <div className="flex items-center gap-2 mb-4">
+          <div
+            className="w-8 h-8 rounded flex items-center justify-center font-semibold text-sm"
+            style={{ backgroundColor: COLORS.navyAccent, color: '#fff', fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            GY
+          </div>
+          <span className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>GRAYVA</span>
+        </div>
         <div className="flex items-center gap-2 mb-1">
           <Lock size={18} style={{ color: COLORS.navyAccent }} />
           <h2 className="text-base font-semibold" style={{ color: COLORS.textPrimary }}>Set a new password</h2>
