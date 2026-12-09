@@ -345,7 +345,9 @@ export default function RegisterSchoolScreen({
                 <Input
                   value={form.referralCode}
                   onChange={(e) => set('referralCode', e.target.value)}
-                  placeholder="Have a code from another school?"
+                  placeholder="6-digit code (e.g. 123456)"
+                  inputMode="numeric"
+                  maxLength={6}
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   disabled={loading}
                 />
