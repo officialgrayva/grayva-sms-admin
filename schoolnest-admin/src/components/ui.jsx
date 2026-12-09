@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { COLORS } from '../theme'
 
-export function Button({ variant = 'navy', children, onClick, disabled, type = 'button', full = false, size = 'md', loading = false }) {
+export function Button({ variant = 'navy', children, onClick, disabled, type = 'button', full = false, size = 'md', loading = false, ...props }) {
   const [hover, setHover] = useState(false)
   const styles = {
     navy: { bg: COLORS.navyAccent, hoverBg: COLORS.navyAccentHover, text: '#fff' },
@@ -15,6 +15,7 @@ export function Button({ variant = 'navy', children, onClick, disabled, type = '
 
   return (
     <button
+      {...props}
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
@@ -72,8 +73,22 @@ export function StatCard({ label, value, accent = 'navy', sub, icon: Icon }) {
 
 export function Spinner({ label = 'Loading…' }) {
   return (
-    <div className="flex items-center gap-2 py-8 justify-center" style={{ color: COLORS.textSecondary }}>
+    <div className="flex items-center gap-2 py-8 justify-center" role="status" aria-live="polite" style={{ color: COLORS.textSecondary }}>
       <Loader2 size={18} className="animate-spin" />
+      <span className="text-sm">{label}</span>
+    </div>
+  )
+}
+
+export function PageLoader({ label = 'Loading…' }) {
+  return (
+    <div
+      className="min-h-screen flex flex-col items-center justify-center gap-3"
+      role="status"
+      aria-live="polite"
+      style={{ backgroundColor: '#F5F6F8', color: COLORS.textSecondary }}
+    >
+      <Loader2 size={30} className="animate-spin" style={{ color: COLORS.navyAccent }} />
       <span className="text-sm">{label}</span>
     </div>
   )

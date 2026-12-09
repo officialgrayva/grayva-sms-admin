@@ -116,10 +116,10 @@ export default function LoginScreen({
               fontFamily: "'IBM Plex Mono', monospace",
             }}
           >
-            SN
+            GY
           </div>
 
-          <span className="text-white font-semibold text-lg">Schoolnest</span>
+          <span className="text-white font-semibold text-lg">GRAYVA</span>
         </div>
 
         <div className="bg-white rounded-lg p-7">

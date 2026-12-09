@@ -14,6 +14,8 @@ export default function GradingConfig({ baseUrl, token, subdomain }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState('')
+  const [savingCa, setSavingCa] = useState(false)
+  const [savingGrading, setSavingGrading] = useState(false)
 
   const [components, setComponents] = useState([{ name: 'Test 1', max_marks: 10 }])
   const [examMax, setExamMax] = useState(70)
@@ -37,19 +39,19 @@ export default function GradingConfig({ baseUrl, token, subdomain }) {
   }, [baseUrl, token, subdomain])
 
   async function saveCaConfig() {
-    setError(''); setSaved('')
+    setError(''); setSaved(''); setSavingCa(true)
     try {
       await apiFetch(baseUrl, '/ca-config', { ...opts, method: 'PUT', body: { caComponents: components, examMaxMarks: Number(examMax) } })
       setSaved('ca')
-    } catch (err) { setError(err.message) }
+    } catch (err) { setError(err.message) } finally { setSavingCa(false) }
   }
 
   async function saveGradingScale() {
-    setError(''); setSaved('')
+    setError(''); setSaved(''); setSavingGrading(true)
     try {
       await apiFetch(baseUrl, '/grading-scale', { ...opts, method: 'PUT', body: { bands } })
       setSaved('grading')
-    } catch (err) { setError(err.message) }
+    } catch (err) { setError(err.message) } finally { setSavingGrading(false) }
   }
 
   if (loading) return <Spinner label="Loading configuration…" />
@@ -79,7 +81,7 @@ export default function GradingConfig({ baseUrl, token, subdomain }) {
         <Field label="Exam max marks">
           <Input type="number" value={examMax} onChange={(e) => setExamMax(e.target.value)} />
         </Field>
-        <Button onClick={saveCaConfig}><Save size={14} /> Save CA config</Button>
+        <Button onClick={saveCaConfig} loading={savingCa}><Save size={14} /> Save CA config</Button>
         {saved === 'ca' && <span className="text-xs ml-3" style={{ color: COLORS.green }}>Saved</span>}
       </div>
 
@@ -105,7 +107,7 @@ export default function GradingConfig({ baseUrl, token, subdomain }) {
           className="text-xs font-medium flex items-center gap-1 mb-4" style={{ color: COLORS.navyAccent }}>
           <Plus size={13} /> Add band
         </button>
-        <Button onClick={saveGradingScale}><Save size={14} /> Save grading scale</Button>
+        <Button onClick={saveGradingScale} loading={savingGrading}><Save size={14} /> Save grading scale</Button>
         {saved === 'grading' && <span className="text-xs ml-3" style={{ color: COLORS.green }}>Saved</span>}
       </div>
     </div>

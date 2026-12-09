@@ -46,6 +46,7 @@ function Broadcasts({ baseUrl, token, subdomain }) {
   const [showCompose, setShowCompose] = useState(false)
   const [viewLog, setViewLog] = useState(null)
   const [confirmCancel, setConfirmCancel] = useState(null)
+  const [cancelling, setCancelling] = useState(false)
 
   async function load() {
     setLoading(true); setError('')
@@ -56,9 +57,19 @@ function Broadcasts({ baseUrl, token, subdomain }) {
 
   async function confirmCancelNow() {
     const id = confirmCancel
-    setConfirmCancel(null)
-    try { await apiFetch(baseUrl, `/messages/${id}`, { ...opts, method: 'DELETE' }); await load() }
-    catch (err) { setError(err.message) }
+    if (!id) return
+
+    setCancelling(true); setError('')
+    try {
+      await apiFetch(baseUrl, `/messages/${id}`, { ...opts, method: 'DELETE' })
+      setConfirmCancel(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmCancel(null)
+    } finally {
+      setCancelling(false)
+    }
   }
 
   const { visibleItems: visibleMessages, hasMore, sentinelRef } = useInfiniteScroll(messages, 12)
@@ -99,6 +110,7 @@ function Broadcasts({ baseUrl, token, subdomain }) {
       {viewLog && <DeliveryLogModal baseUrl={baseUrl} opts={opts} messageId={viewLog} onClose={() => setViewLog(null)} />}
       {confirmCancel && (
         <ConfirmModal title="Cancel scheduled message" message="This message will not be sent." confirmLabel="Cancel message" tone="red"
+          loading={cancelling}
           onCancel={() => setConfirmCancel(null)} onConfirm={confirmCancelNow} />
       )}
     </div>

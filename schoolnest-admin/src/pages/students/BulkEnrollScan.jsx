@@ -19,6 +19,7 @@ export default function BulkEnrollScan({ baseUrl, opts, classes, onClose, onDone
   const [rows, setRows] = useState([])
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const [saving, setSaving] = useState(false)
   const fileInputRef = useRef(null)
 
   function handleFileSelect(e) { setFiles(Array.from(e.target.files || []).slice(0, 10)) }
@@ -53,12 +54,13 @@ export default function BulkEnrollScan({ baseUrl, opts, classes, onClose, onDone
   function removeRow(i) { setRows(rows.filter((_, idx) => idx !== i)) }
 
   async function confirmImport() {
-    setError('')
+    if (saving) return
+    setSaving(true); setError('')
     try {
       const students = rows.map((r) => ({ fullName: r.fullName, dateOfBirth: r.dateOfBirth, gender: r.gender, className: r.className, armName: r.armName }))
       const res = await apiFetch(baseUrl, `/students/scan/${jobId}/confirm`, { ...opts, method: 'POST', body: { jobId, students } })
       setResult(res); setStep(STEPS.DONE); onDone()
-    } catch (err) { setError(err.message) }
+    } catch (err) { setError(err.message) } finally { setSaving(false) }
   }
 
   return (
@@ -115,7 +117,7 @@ export default function BulkEnrollScan({ baseUrl, opts, classes, onClose, onDone
               </div>
             ))}
           </div>
-          <Button full variant="green" onClick={confirmImport} disabled={rows.length === 0}><Check size={15} /> Enroll {rows.length} student(s)</Button>
+          <Button full variant="green" onClick={confirmImport} loading={saving} disabled={rows.length === 0}><Check size={15} /> Enroll {rows.length} student(s)</Button>
         </div>
       )}
       {step === STEPS.DONE && result && (

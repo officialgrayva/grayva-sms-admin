@@ -5,7 +5,7 @@
 // already existing (Academic Setup).
 // ============================================================
 import React, { useState, useEffect } from 'react'
-import { Plus, GraduationCap, Search, ArrowRightLeft, Award, Link2, Copy, Check, Filter, ScanLine } from 'lucide-react'
+import { Plus, GraduationCap, Search, ArrowRightLeft, Award, Link2, Copy, Check, Filter, ScanLine, Loader2 } from 'lucide-react'
 import { COLORS, formatDate } from '../../theme'
 import { apiFetch } from '../../api'
 import { Button, Badge, Spinner, ErrorBanner, Field, Input, Select, EmptyState } from '../../components/ui'
@@ -268,7 +268,9 @@ function EnrollModal({ baseUrl, opts, classes, onClose, onSaved, onCreated }) {
             {parentMode === 'existing' && (
               <Field label="Parent">
                 {loadingParents ? (
-                  <div className="text-xs py-2" style={{ color: COLORS.textSecondary }}>Loading parents…</div>
+                  <div className="flex items-center gap-2 py-2 text-xs" role="status" aria-live="polite" style={{ color: COLORS.textSecondary }}>
+                    <Loader2 size={13} className="animate-spin" /> Loading parents…
+                  </div>
                 ) : (
                   <Select value={parentId} onChange={(e) => setParentId(e.target.value)} required>
                     <option value="">Select a parent…</option>

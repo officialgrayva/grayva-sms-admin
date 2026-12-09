@@ -41,9 +41,19 @@ export default function SessionsTerms({ baseUrl, token, subdomain }) {
 
   async function confirmCloseNow() {
     const id = confirmClose
-    setConfirmClose(null); setBusyId(id)
-    try { await apiFetch(baseUrl, `/sessions/${id}/close`, { ...opts, method: 'PATCH' }); await load() }
-    catch (err) { setError(err.message) } finally { setBusyId(null) }
+    if (!id) return
+
+    setBusyId(id); setError('')
+    try {
+      await apiFetch(baseUrl, `/sessions/${id}/close`, { ...opts, method: 'PATCH' })
+      setConfirmClose(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmClose(null)
+    } finally {
+      setBusyId(null)
+    }
   }
 
   async function toggleTerm(termId, currentlyOpen) {
@@ -73,7 +83,7 @@ export default function SessionsTerms({ baseUrl, token, subdomain }) {
               <div className="flex items-center gap-2">
                 {s.isActive ? <Badge tone="green">Active</Badge> : <Badge tone="neutral">Inactive</Badge>}
                 {!s.isActive && (
-                  <Button size="sm" variant="ghost" onClick={() => activateSession(s.id)} disabled={busyId === s.id}><CheckCircle2 size={13} /> Activate</Button>
+                  <Button size="sm" variant="ghost" onClick={() => activateSession(s.id)} disabled={busyId === s.id} loading={busyId === s.id}><CheckCircle2 size={13} /> Activate</Button>
                 )}
                 {s.isActive && (
                   <Button size="sm" variant="red" onClick={() => setConfirmClose(s.id)} disabled={busyId === s.id}>Close session</Button>
@@ -107,6 +117,7 @@ export default function SessionsTerms({ baseUrl, token, subdomain }) {
       {showTermModal && <TermModal baseUrl={baseUrl} opts={opts} sessionId={showTermModal} onClose={() => setShowTermModal(null)} onSaved={load} />}
       {confirmClose && (
         <ConfirmModal title="Close session" message="This session will no longer be active. You can reactivate it later." confirmLabel="Close session" tone="red"
+          loading={busyId === confirmClose}
           onCancel={() => setConfirmClose(null)} onConfirm={confirmCloseNow} />
       )}
     </div>

@@ -34,12 +34,18 @@ export default function ReferralsCard({ baseUrl, token, subdomain }) {
 
   async function confirmClaimNow() {
     const { rewardId, type } = confirmClaim
-    setConfirmClaim(null); setBusy(true)
+    if (!rewardId) return
+
+    setBusy(true); setError('')
     try {
       const endpoint = type === 'cash' ? 'claim-cash' : 'claim-subscription'
       await apiFetch(baseUrl, `/referrals/${rewardId}/${endpoint}`, { ...opts, method: 'POST' })
+      setConfirmClaim(null)
       await load()
-    } catch (err) { setError(err.message) } finally { setBusy(false) }
+    } catch (err) {
+      setError(err.message)
+      setConfirmClaim(null)
+    } finally { setBusy(false) }
   }
 
   if (loading) return <Spinner label="Loading referrals…" />

@@ -23,6 +23,7 @@ export default function ErrorLogs({ baseUrl, token, initialSchoolId, initialScho
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
+  const [resolving, setResolving] = useState(false)
   const sentinelRef = useRef(null)
 
   useEffect(() => { setSchoolId(initialSchoolId || '') }, [initialSchoolId])
@@ -56,11 +57,12 @@ export default function ErrorLogs({ baseUrl, token, initialSchoolId, initialScho
   }, [loadMore])
 
   async function markResolved(id) {
+    setResolving(true)
     try {
       await apiFetch(baseUrl, `/super-admin/errors/${id}/resolve`, { ...opts, method: 'PATCH' })
-      setErrors((prev) => prev.map((e) => e.id === id ? { ...e, resolved: true } : e))
-      if (selected?.id === id) setSelected({ ...selected, resolved: true })
-    } catch (err) { setError(err.message) }
+      setSelected(null)
+      await load(1, false)
+    } catch (err) { setError(err.message) } finally { setResolving(false) }
   }
 
   return (
@@ -143,7 +145,7 @@ export default function ErrorLogs({ baseUrl, token, initialSchoolId, initialScho
             </div>
           )}
           {!selected.resolved && (
-            <Button variant="green" onClick={() => markResolved(selected.id)}><CheckCircle2 size={14} /> Mark resolved</Button>
+            <Button variant="green" onClick={() => markResolved(selected.id)} loading={resolving}><CheckCircle2 size={14} /> Mark resolved</Button>
           )}
         </Modal>
       )}

@@ -79,6 +79,7 @@ export default function Subjects({ baseUrl, token, subdomain }) {
       await load(false)
     } catch (err) {
       setError(err.message || 'Unable to remove this subject assignment.')
+      setConfirmRemove(null)
     } finally {
       setRemovingId(null)
     }
@@ -225,6 +226,7 @@ export default function Subjects({ baseUrl, token, subdomain }) {
           message="Teachers will lose access to enter scores for this subject in this class."
           confirmLabel="Remove"
           tone="red"
+          loading={Boolean(removingId)}
           onCancel={() => {
             if (!removingId) setConfirmRemove(null)
           }}

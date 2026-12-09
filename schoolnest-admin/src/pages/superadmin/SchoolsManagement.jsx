@@ -112,9 +112,17 @@ function SchoolDetail({ baseUrl, opts, schoolId, onBack, onViewErrors }) {
 
   async function runAction() {
     const action = confirmAction
-    setConfirmAction(null); setBusy(true)
-    try { await apiFetch(baseUrl, `/super-admin/schools/${schoolId}/${action}`, { ...opts, method: 'PATCH' }); await load() }
-    catch (err) { setError(err.message) } finally { setBusy(false) }
+    if (!action) return
+
+    setBusy(true); setError('')
+    try {
+      await apiFetch(baseUrl, `/super-admin/schools/${schoolId}/${action}`, { ...opts, method: 'PATCH' })
+      setConfirmAction(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmAction(null)
+    } finally { setBusy(false) }
   }
 
   if (loading) return <Spinner label="Loading school…" />

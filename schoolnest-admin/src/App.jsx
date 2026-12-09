@@ -5,6 +5,7 @@ import { decodeJwt } from './theme'
 
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
+import { PageLoader } from './components/ui'
 import LoginScreen from './components/LoginScreen'
 import RegisterSchoolScreen from './components/RegisterSchoolScreen'
 import ForgotPasswordFlow from './components/ForgotPasswordFlow'
@@ -31,6 +32,9 @@ import NotificationsPage from './pages/notifications/NotificationsPage'
 import SchoolsManagement from './pages/superadmin/SchoolsManagement'
 import PaymentsView from './pages/superadmin/PaymentsView'
 import AnnouncementsView from './pages/superadmin/AnnouncementsView'
+
+import HomePage from './pages/public/HomePage'
+import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage'
 
 import { useRealtimeNotifications } from './hooks/useRealtimeNotifications'
 import Toast from './components/Toast'
@@ -62,15 +66,46 @@ const clearSession = () => {
   }
 }
 
+const ROUTES = {
+  '/': 'home',
+  '/privacy-policy': 'privacy',
+  '/login': 'login',
+  '/register': 'register',
+  '/forgot-password': 'forgot',
+  '/verify-email': 'verify',
+  '/app': 'app',
+  '/dashboard': 'app',
+}
+
+const normalisePath = (pathname) => pathname.replace(/\/+$/, '') || '/'
+
+const routeFromPath = (pathname) => ROUTES[normalisePath(pathname)] || 'home'
+
 export default function App() {
   const [baseUrl, setBaseUrl] = useState(DEFAULT_BASE_URL)
   const [showSettings, setShowSettings] = useState(false)
 
-  const [preLoginView, setPreLoginView] = useState(() => {
-    return window.location.pathname.replace(/\/+$/, '') === '/verify-email'
-      ? 'verify'
-      : 'login'
+  const [route, setRoute] = useState(() => {
+    const cleanPath = normalisePath(window.location.pathname)
+
+    if (!ROUTES[cleanPath]) {
+      window.history.replaceState({}, document.title, '/')
+      return 'home'
+    }
+
+    return ROUTES[cleanPath]
   })
+
+  function navigate(path, { replace = false } = {}) {
+    if (replace) {
+      window.history.replaceState({}, document.title, path)
+    } else {
+      window.history.pushState({}, document.title, path)
+    }
+
+    setRoute(routeFromPath(path))
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
 
   const [prefill, setPrefill] = useState(null)
   const [verificationNotice, setVerificationNotice] = useState('')
@@ -113,6 +148,7 @@ export default function App() {
 
     setVerificationNotice('')
     setPrefill(null)
+    navigate('/app')
   }
 
   function handleRegistered(info) {
@@ -127,7 +163,7 @@ export default function App() {
         : 'Your school has been registered, but we could not confirm that the verification email was queued. Please try signing in or request a new verification email.'
     )
 
-    setPreLoginView('login')
+    navigate('/login')
   }
 
   function handlePasswordChanged() {
@@ -161,6 +197,7 @@ export default function App() {
     clearSession()
     setAuth(null)
     setActiveSection('dashboard')
+    navigate('/login')
   }
 
   function handleAvatarUpdated(url) {
@@ -223,50 +260,75 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    const handlePopState = () => setRoute(routeFromPath(window.location.pathname))
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    if (booting) return
+
+    if (!auth && route === 'app') {
+      window.history.replaceState({}, document.title, '/login')
+      setRoute('login')
+      return
+    }
+
+    if (auth && (route === 'login' || route === 'register' || route === 'forgot')) {
+      window.history.replaceState({}, document.title, '/app')
+      setRoute('app')
+    }
+  }, [auth, booting, route])
+
+  useEffect(() => {
     if (latestNotification) {
       setUnreadCount((count) => count + 1)
       setActiveToast(latestNotification)
     }
   }, [latestNotification])
 
-  if (booting) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
-        Loading…
-      </div>
-    )
+  const isMarketingRoute = route === 'home' || route === 'privacy'
+
+  if (booting && !isMarketingRoute) {
+    return <PageLoader label="Loading GRAYVA…" />
+  }
+
+  if (route === 'home') {
+    return <HomePage onNavigate={navigate} authenticated={!!auth} />
+  }
+
+  if (route === 'privacy') {
+    return <PrivacyPolicyPage onNavigate={navigate} authenticated={!!auth} />
   }
 
   // Public verification route. It must be accessible without logging in.
-  if (preLoginView === 'verify') {
+  if (route === 'verify') {
     return (
       <VerifyEmailScreen
         baseUrl={baseUrl}
-        onBackToLogin={() => {
-          window.history.replaceState({}, document.title, '/')
-          setPreLoginView('login')
-        }}
+        onBackToLogin={() => navigate(auth ? '/app' : '/login')}
       />
     )
   }
 
   if (!auth) {
-    if (preLoginView === 'register') {
+    if (route === 'register') {
       return (
         <RegisterSchoolScreen
           baseUrl={baseUrl}
-          onBack={() => setPreLoginView('login')}
+          onBack={() => navigate('/login')}
           onRegistered={handleRegistered}
         />
       )
     }
 
-    if (preLoginView === 'forgot') {
+    if (route === 'forgot') {
       return (
         <ForgotPasswordFlow
           baseUrl={baseUrl}
           initialSubdomain={forgotSubdomain}
-          onBack={() => setPreLoginView('login')}
+          onBack={() => navigate('/login')}
         />
       )
     }
@@ -279,10 +341,10 @@ export default function App() {
           verificationNotice={verificationNotice}
           onLoggedIn={handleLoggedIn}
           onOpenSettings={() => setShowSettings(true)}
-          onGoToRegister={() => setPreLoginView('register')}
+          onGoToRegister={() => navigate('/register')}
           onGoToForgotPassword={(subdomain) => {
             setForgotSubdomain(subdomain)
-            setPreLoginView('forgot')
+            navigate('/forgot-password')
           }}
         />
 

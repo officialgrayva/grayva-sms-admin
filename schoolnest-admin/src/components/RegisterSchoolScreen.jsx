@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react'
-import { ArrowLeft, Check, X as XIcon, Gift } from 'lucide-react'
+import { ArrowLeft, Check, X as XIcon, Gift, Loader2 } from 'lucide-react'
 import { COLORS } from '../theme'
 import { apiFetch } from '../api'
 import { Button, ErrorBanner, Field, Input } from './ui'
@@ -144,6 +144,20 @@ export default function RegisterSchoolScreen({
           <ArrowLeft size={15} /> Back to sign in
         </button>
 
+        <div className="flex items-center gap-2.5 justify-center mb-6">
+          <div
+            className="w-9 h-9 rounded flex items-center justify-center font-semibold"
+            style={{
+              backgroundColor: COLORS.navyAccent,
+              color: '#fff',
+              fontFamily: "'IBM Plex Mono', monospace",
+            }}
+          >
+            GY
+          </div>
+          <span className="text-white font-semibold text-lg">GRAYVA</span>
+        </div>
+
         <div className="bg-white rounded-lg p-7">
           <h2
             className="text-base font-semibold mb-1"
@@ -209,10 +223,12 @@ export default function RegisterSchoolScreen({
 
                 {availability === 'checking' && (
                   <span
-                    className="text-xs absolute right-3 top-1/2 -translate-y-1/2"
+                    className="text-xs absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1"
                     style={{ color: COLORS.textSecondary }}
+                    role="status"
+                    aria-live="polite"
                   >
-                    checking…
+                    <Loader2 size={12} className="animate-spin" /> Checking…
                   </span>
                 )}
 

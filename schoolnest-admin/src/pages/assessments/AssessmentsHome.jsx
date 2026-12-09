@@ -106,6 +106,7 @@ function MonitoringPanel({ baseUrl, opts, assessment, onBack }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [confirmEnd, setConfirmEnd] = useState(null)
+  const [ending, setEnding] = useState(false)
 
   async function load() {
     try { setAttempts(await apiFetch(baseUrl, `/assessments/${assessment.id}/monitoring`, opts)); setError('') }
@@ -115,9 +116,19 @@ function MonitoringPanel({ baseUrl, opts, assessment, onBack }) {
 
   async function confirmEndNow() {
     const attemptId = confirmEnd
-    setConfirmEnd(null)
-    try { await apiFetch(baseUrl, `/attempts/${attemptId}/terminate-by-teacher`, { ...opts, method: 'POST' }); await load() }
-    catch (err) { setError(err.message) }
+    if (!attemptId) return
+
+    setEnding(true); setError('')
+    try {
+      await apiFetch(baseUrl, `/attempts/${attemptId}/terminate-by-teacher`, { ...opts, method: 'POST' })
+      setConfirmEnd(null)
+      await load()
+    } catch (err) {
+      setError(err.message)
+      setConfirmEnd(null)
+    } finally {
+      setEnding(false)
+    }
   }
   function formatTime(seconds) { const m = Math.floor(seconds / 60); return `${m}:${String(seconds % 60).padStart(2, '0')}` }
 
@@ -149,6 +160,7 @@ function MonitoringPanel({ baseUrl, opts, assessment, onBack }) {
       </div>
       {confirmEnd && (
         <ConfirmModal title="End this attempt" message="The attempt will be scored on what's answered so far and closed immediately." confirmLabel="End attempt" tone="red"
+          loading={ending}
           onCancel={() => setConfirmEnd(null)} onConfirm={confirmEndNow} />
       )}
     </div>

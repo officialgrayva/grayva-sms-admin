@@ -16,6 +16,7 @@ import {
   Search,
   Copy,
   Check,
+  Loader2,
 } from 'lucide-react'
 
 import { COLORS, formatDate } from '../../theme'
@@ -90,8 +91,8 @@ export default function StaffList({ baseUrl, token, subdomain }) {
 
     const { type, staff: selectedStaff } = confirmAction
 
-    setConfirmAction(null)
     setBusyId(selectedStaff.id)
+    setError('')
 
     try {
       if (type === 'toggle') {
@@ -101,6 +102,7 @@ export default function StaffList({ baseUrl, token, subdomain }) {
           { ...opts, method: 'PATCH' }
         )
 
+        setConfirmAction(null)
         await load()
       } else {
         const data = await apiFetch(
@@ -109,6 +111,7 @@ export default function StaffList({ baseUrl, token, subdomain }) {
           { ...opts, method: 'POST' }
         )
 
+        setConfirmAction(null)
         setNewCredentials({
           fullName: selectedStaff.fullName,
           email: selectedStaff.email,
@@ -117,6 +120,7 @@ export default function StaffList({ baseUrl, token, subdomain }) {
       }
     } catch (err) {
       setError(err.message)
+      setConfirmAction(null)
     } finally {
       setBusyId(null)
     }
@@ -258,13 +262,18 @@ export default function StaffList({ baseUrl, token, subdomain }) {
                           setConfirmAction({ type: 'reset', staff: s })
                         }
                         disabled={busyId === s.id}
-                        className="p-1.5 rounded hover:bg-gray-100"
+                        className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Reset password"
+                        aria-label={`Reset password for ${s.fullName}`}
                       >
-                        <Key
-                          size={14}
-                          style={{ color: COLORS.textSecondary }}
-                        />
+                        {busyId === s.id ? (
+                          <Loader2 size={14} className="animate-spin" style={{ color: COLORS.textSecondary }} />
+                        ) : (
+                          <Key
+                            size={14}
+                            style={{ color: COLORS.textSecondary }}
+                          />
+                        )}
                       </button>
 
                       {/* Deactivate/reactivate */}
@@ -273,10 +282,13 @@ export default function StaffList({ baseUrl, token, subdomain }) {
                           setConfirmAction({ type: 'toggle', staff: s })
                         }
                         disabled={busyId === s.id}
-                        className="p-1.5 rounded hover:bg-gray-100"
+                        className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
                         title={s.isActive ? 'Deactivate' : 'Reactivate'}
+                        aria-label={s.isActive ? `Deactivate ${s.fullName}` : `Reactivate ${s.fullName}`}
                       >
-                        {s.isActive ? (
+                        {busyId === s.id ? (
+                          <Loader2 size={14} className="animate-spin" style={{ color: COLORS.textSecondary }} />
+                        ) : s.isActive ? (
                           <UserX
                             size={14}
                             style={{ color: COLORS.red }}
@@ -351,6 +363,7 @@ export default function StaffList({ baseUrl, token, subdomain }) {
           }
           onCancel={() => setConfirmAction(null)}
           onConfirm={runConfirmed}
+          loading={busyId === confirmAction.staff.id}
         />
       )}
     </div>

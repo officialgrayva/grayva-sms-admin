@@ -42,10 +42,10 @@ export default function Sidebar({ role, activeSection, onNavigate, onLogout, sch
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded flex items-center justify-center font-semibold text-sm"
             style={{ backgroundColor: COLORS.navyAccent, color: '#fff', fontFamily: "'IBM Plex Mono', monospace" }}>
-            SN
+            GY
           </div>
           <div>
-            <div className="text-sm font-semibold text-white">Schoolnest</div>
+            <div className="text-sm font-semibold text-white">GRAYVA</div>
             <div className="text-xs" style={{ color: COLORS.textOnNavyMuted }}>
               {role === 'super_admin' ? 'Platform Admin' : (schoolName || 'School Admin')}
             </div>

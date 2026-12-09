@@ -61,14 +61,17 @@ export default function VerifyEmailScreen({ baseUrl, onBackToLogin }) {
     >
       <div className="w-full max-w-sm bg-white rounded-lg p-7 text-center">
         <div
-          className="w-10 h-10 rounded flex items-center justify-center font-semibold mx-auto mb-5"
+          className="w-10 h-10 rounded flex items-center justify-center font-semibold mx-auto mb-2"
           style={{
             backgroundColor: COLORS.navyAccent,
             color: '#fff',
             fontFamily: "'IBM Plex Mono', monospace",
           }}
         >
-          SN
+          GY
+        </div>
+        <div className="text-[11px] font-semibold tracking-widest mb-5" style={{ color: COLORS.textSecondary }}>
+          GRAYVA
         </div>
 
         {status === 'verifying' && (
